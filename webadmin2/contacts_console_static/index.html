@@ -1,0 +1,669 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MYAPP Contacts (SHADOW)</title>
+
+<style>
+:root{
+  --bg:#0f1218; --card-bg:rgba(28,32,42,.88); --card-bg2:rgba(20,24,35,.88); --line:#2c3445; --text:#e6e9ef; --dim:#98a2b3;
+  --teal:rgb(35,90,103); --teal-l:#3fa3b8; --warn:#e0a526; --bad:#e5604d; --ok:#4fb477; --info:#5b9bd5;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(1200px 700px at 10% -10%,#1b2433 0,#0f1218 60%);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--teal-l)}
+.banner{position:sticky;top:0;z-index:50;background:repeating-linear-gradient(45deg,#6b4a00,#6b4a00 12px,#7d5800 12px,#7d5800 24px);color:#fff;text-align:center;padding:6px 10px;font-weight:600;letter-spacing:.3px}
+.banner small{font-weight:400;opacity:.9}
+.cc-wrap{min-height:100vh}
+.cc-tabs{display:flex;align-items:stretch;gap:2px;overflow-x:auto;white-space:nowrap;background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:0 0 14px}
+.cc-tab{background:none;border:0;border-bottom:2px solid transparent;color:rgba(255,255,255,.72);padding:15px 16px 13px;cursor:pointer;font:inherit;font-size:14px}
+.cc-tab:hover{color:#fff}
+.cc-tab.on{color:#fff;border-bottom-color:var(--acc,var(--teal-l))}
+.cc-tools{margin-left:auto;display:flex;gap:6px;align-items:center;padding-left:12px}
+.cc-tools button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit;font-size:12px}
+.cc-tools button:hover{color:#fff;border-color:var(--teal-l)}
+.cc-main{padding:0;min-width:0}
+.card{background:var(--card-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:16px}
+.card h3{margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+table{width:100%;border-collapse:collapse}
+th{background:var(--teal);color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:.6px;text-align:left;padding:8px 10px;position:sticky;top:0}
+td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:middle}
+tbody tr:nth-child(odd) td{background:var(--card-bg)} tbody tr:nth-child(even) td{background:var(--card-bg2)}
+tbody tr.click{cursor:pointer} tbody tr.click:hover td{background:#1d2535}
+input,select,textarea{background:#0e121a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal-l);outline-offset:0}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--teal-l)}
+label{display:block;font-size:12px;color:var(--dim);margin:8px 0 3px}
+label.inline{display:inline-flex;gap:6px;align-items:center;color:var(--text);font-size:14px;margin:0}
+button.btn{background:#1b2230;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+button.btn:hover{border-color:var(--teal-l)}
+button.pri{background:var(--acc,var(--teal));border-color:var(--acc,var(--teal));color:#fff}
+button.pri:hover{filter:brightness(1.12)}
+button.danger{background:#4a1d19;border-color:#7a2d26;color:#ffd9d4}
+button.sm{padding:3px 9px;font-size:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.badge{white-space:nowrap;display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid transparent}
+.b-white{background:#14304d;color:#9cc8f5;border-color:#1f4a75}.b-grey{background:#2b2f38;color:#c6ccd8;border-color:#40465a}.b-black{background:#3a1717;color:#f3a9a0;border-color:#6a2a2a}
+.b-warn{background:#3a2b08;color:#f4cf76;border-color:#6b4f12}.b-bad{background:#3d1612;color:#ffb3a8;border-color:#7a2d26}.b-ok{background:#12301f;color:#9fe0b8;border-color:#245c3b}.b-info{background:#13304a;color:#9cc8f5;border-color:#1f4a75}
+.muted{color:var(--dim)} .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:nowrap}
+.alert{border-radius:10px;padding:9px 12px;margin:8px 0;border:1px solid}
+.alert.warn{background:#2f2308;border-color:#6b4f12;color:#f4dd9e}.alert.info{background:#0f2538;border-color:#1f4a75;color:#b6d6f5}.alert.bad{background:#34130f;border-color:#7a2d26;color:#ffc6bd}.alert.ok{background:#0f2a1b;border-color:#245c3b;color:#b4ebc9}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.steps button{background:#121722;border:1px solid var(--line);color:var(--dim);border-radius:99px;padding:5px 12px;cursor:pointer}
+.steps button.on{background:var(--teal);color:#fff;border-color:var(--teal)} .steps button.done{color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.feat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--card-bg2)}
+.feat.floor{opacity:.75}.feat .keys{margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#18202e;border:1px solid var(--line);border-radius:99px;padding:2px 9px;margin:2px 4px 2px 0;font-size:12.5px}
+.chip button{background:none;border:0;color:var(--dim);cursor:pointer;padding:0 2px}
+.dual{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
+.dual select{width:100%;min-height:110px}
+.dual .mid{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.tip{position:relative;cursor:help;border-bottom:1px dotted var(--dim)}
+.tip:hover::after,.tip:focus::after{content:attr(data-tip);position:absolute;left:0;top:125%;z-index:80;background:#05070b;color:#e6e9ef;border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:max-content;max-width:320px;white-space:normal;font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.matrix-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
+.matrix th.k{writing-mode:vertical-rl;transform:rotate(180deg);padding:6px 2px;height:120px;font-size:11px;text-transform:none}
+.matrix th.k.floor{background:#5a3a14}.matrix td.c{text-align:center;padding:4px 2px;min-width:22px}
+.matrix td.yes{color:var(--ok)}.matrix td.no{color:#4a5266}.matrix td.exp{background:#4a1d19!important;color:#ffb3a8}
+.matrix td.n,.matrix th.n{position:sticky;left:0;z-index:2;background:#121722!important;min-width:110px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:99;max-width:420px}
+.pre{white-space:pre-wrap;background:#0b0e14;border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.login{max-width:360px;margin:12vh auto}.hide{display:none}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:4px 12px}.kv div:nth-child(odd){color:var(--dim)}
+</style>
+<style id="cc-theme">/*CC_THEME*/</style>
+</head>
+<body>
+<div class="banner" id="banner">SHADOW BUILD &mdash; not the live system. <small>Edits here change only a private copy of contacts.json. Nothing is sent, and the bot does not read this file.</small></div>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<script>/*CC_CONFIG*/</script>
+<script>
+(function(){
+'use strict';
+const CC=window.__CC__||{mode:'shadow',api:'/api/',csrf:'myapp-shadow',back:null,framed:false};
+const LIVE=CC.mode==='live';
+const ROOT=document.getElementById('cc-root')||document.body;          // the page's own container: in the console, #cc-root
+const inRoot=n=>!!(n&&ROOT.contains(n));                                  // the listeners below ignore everything outside it
+const FRAMED=!!CC.framed;                       // inside webadmin2's frame: its sidebar already has Back and Sign out
+const TOP=FRAMED?window.top:window;
+const TX=LIVE?{
+  saved:'Saved. The bot picks the change up within about a minute.',savedN:n=>' ('+n+' change(s)) saved. The bot picks them up within about a minute.',
+  done:'done',notrun:'planned, not run yet',notrun2:'planned (not run yet)',
+  floorConfirm:n=>'Deny every Admin-only command for '+n+'? This changes the REAL contacts file, and the bot applies it within about a minute. Review the effect in step 7 of Edit first if you are unsure.',
+  floorDone:'Admin-only commands denied. The bot applies this within about a minute.',
+  exposed:'Open a contact, or use Close exposures, to deny them.',
+  outboxNote:'Each welcome or goodbye the console queued, or decided not to send, with the reason. Numbers are masked.'
+}:{
+  saved:'Saved to the shadow copy. The live bot is not affected.',savedN:n=>' ('+n+' change(s)) to the shadow copy. The live bot is not affected.',
+  done:'done in shadow',notrun:'planned, not run in shadow',notrun2:'planned (not run in shadow)',
+  floorConfirm:n=>'Deny every Admin-only command for '+n+' in the SHADOW copy? Nothing live changes. You can review the effect in step 7 of Edit, or with the equivalence tool.',
+  floorDone:'Admin-only commands denied in the shadow copy.',
+  exposed:'Open a contact, or use Close exposures, to deny them here. The shadow copy changes only; the live file is untouched until cutover.',
+  outboxNote:'These are what would have been sent. Nothing is sent from the shadow.'
+};
+const HDR={'X-Requested-With':CC.csrf,'Content-Type':'application/json'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function raw(s){return {__raw:s};}
+function one(v){return (v&&v.__raw!==undefined)?v.__raw:esc(v);}
+function h(strings,...vals){let o='';strings.forEach((s,i)=>{o+=s;if(i<vals.length){const v=vals[i];o+=Array.isArray(v)?v.map(one).join(''):one(v);}});return raw(o);}
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+function tip(label,text){return h`<span class="tip" tabindex="0" data-tip="${text}">${label}</span>`;}
+async function api(method,path,body){
+  const opt={method,headers:HDR,credentials:'same-origin'};
+  if(body!==undefined)opt.body=JSON.stringify(body);
+  const ac=new AbortController();opt.signal=ac.signal;const timer=setTimeout(()=>ac.abort(),25000);
+  let r;try{r=await fetch(CC.api+String(path).replace(/^\/api\//,''),opt);}catch(e){clearTimeout(timer);
+    const err=new Error(e&&e.name==='AbortError'?'The server did not answer within 25 seconds. If this was a save, check the Change log before trying again.':'Could not reach the server: '+((e&&e.message)||e));err.status=0;err.body={};throw err;}
+  clearTimeout(timer);let j=null;try{j=await r.json();}catch(e){}
+  if(!r.ok){const err=new Error((j&&j.error)||('HTTP '+r.status));err.status=r.status;err.body=j||{};throw err;}
+  return j;
+}
+function toast(msg,kind){const t=$('#toast');t.innerHTML=h`<div class="alert ${kind||'info'}">${msg}</div>`.__raw;clearTimeout(toast._t);toast._t=setTimeout(()=>{t.innerHTML='';},kind==='bad'?9000:4500);}
+function fmt(ts){return ts?String(ts).replace('T',' ').slice(0,16):'';}
+function numOrNull(v){if(v===''||v==null)return null;const c=String(v).replace(/,/g,'');const n=Number(c);return isNaN(n)?v:n;}
+function fmtN(v){if(v===''||v==null||v==='0')return '';const n=Number(v);return isNaN(n)?'':' = '+n.toLocaleString();}
+function normPhone(s){s=String(s||'').replace(/[\s\-().]/g,'');if(s.startsWith('00'))s='+'+s.slice(2);if(/^0\d{9,10}$/.test(s))s='+44'+s.slice(1);return s;}
+function modal(content){closeModal();const m=document.createElement('div');m.id='modal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:6vh 12px';m.innerHTML='<div class="card" style="max-width:640px;width:100%">'+content.__raw+'</div>';ROOT.appendChild(m);return m;}
+function closeModal(){const m=$('#modal');if(m)m.remove();}
+
+const S={me:null,view:'contacts',data:null,cat:null,masters:null,filter:{q:'',status:'',role:''},cache:{}};
+const LEVEL={1:'keyword commands only',2:'keyword commands only',3:'keywords plus fuzzy matching ("did you mean")',4:'keywords plus fuzzy matching (same as 3 until the AI tiers are built)'};
+const SOURCES={admin_work_cal:"Admin's work calendar: shown by today, tomorrow, week, next week and cal",admin_personal_cal:"Admin's personal calendar: shown by today, tomorrow, week, next week and cal",adult2_cal:"Adult2's calendar: selects Adult2's version of today, week and cal",school:"Child1's school information: shown by today, week, events and timetable, and it selects Child1's version of those",spond:"Child1's Spond sport: no command or broadcast reads this source today"};
+const statusBadge=s=>s==='whitelist'?'<span class="badge b-white">Whitelist</span>':s==='greylist'?'<span class="badge b-grey">Greylist</span>':'<span class="badge b-black">Blacklist</span>';
+function code(c){const g=(S.masters&&S.masters.glossary||{})[String(c)];return g?tip(String(c),g.name+' - '+g.note):h`<span>${c}</span>`;}
+
+async function boot(){
+  if(LIVE){const b=$('#banner');if(b)b.remove();if(!CC.embedded)document.title='MYAPP Contacts';}
+  try{S.me=await api('GET','/api/me');}catch(e){S.me=null;}
+  if(LIVE&&!S.me){TOP.location.href='/login';return;}
+  if(S.me&&S.me.role==='admin'){await Promise.all([loadContacts(),loadCat(),loadMasters()]);}
+  render();
+}
+async function loadContacts(){S.data=await api('GET','/api/contacts');}
+async function loadCat(){S.cat=await api('GET','/api/catalogue');}
+async function loadMasters(){S.masters=await api('GET','/api/subscriptions/masters');}
+function render(){
+  const app=$('#app');
+  if(!S.me){app.innerHTML=viewLogin().__raw;return;}
+  if(S.me.role!=='admin'){viewSummary(app);return;}
+  const nav=[['contacts','\u{1F465} Contacts'],['matrix','\u{1F9E9} Command matrix'],['unknown','\u2753 Unknown senders'],['requests','\u{1F6AB} Refused requests'],['deleted','\u{1F5D1}\uFE0F Deleted contacts'],['audit','\u{1F4DC} Change log'],['welcome','\u{1F4AC} Welcome wording'],['status','\u2139\uFE0F Status']];
+  const tools=LIVE?'':h`<div class="cc-tools"><button data-act="logout">Sign out</button></div>`;       // live: never (the console frame has them)
+  app.innerHTML=h`<div class="cc-wrap"><div class="cc-tabs card" id="cc-tabs">${nav.map(([k,l])=>h`<button data-act="nav" data-v="${k}" class="cc-tab ${S.view===k?'on':''}">${l}</button>`)}${tools}</div><div class="cc-main" id="main"></div></div>`.__raw;
+  renderView();
+}
+async function renderView(){
+  const m=$('#main');if(!m)return;
+  try{
+    if(S.view==='contacts')m.innerHTML=viewContacts().__raw;
+    else if(S.view==='matrix')m.innerHTML=await viewMatrix();
+    else if(S.view==='unknown')m.innerHTML=await viewUnknown();
+    else if(S.view==='requests')m.innerHTML=await viewRequests();
+    else if(S.view==='deleted')m.innerHTML=await viewDeleted();
+    else if(S.view==='audit')m.innerHTML=await viewAudit();
+    else if(S.view==='welcome')m.innerHTML=await viewWelcome();
+    else if(S.view==='status')m.innerHTML=await viewStatus();
+    if(S.view==='contacts')renderRows();
+  }catch(e){m.innerHTML=h`<div class="alert bad">${e.message}</div>`.__raw;}
+}
+function viewLogin(){return h`<div class="login card"><h2>Sign in</h2><p class="muted">Shadow console. This login is separate from the live console.</p>
+  <label>Username</label><input id="lu" autocomplete="username" style="width:100%"><label>Password</label><input id="lp" type="password" autocomplete="current-password" style="width:100%">
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="login">Sign in</button><span id="lerr" class="muted"></span></div></div>`;}
+async function viewSummary(app){
+  const s=await api('GET','/api/summary');
+  app.innerHTML=h`<div class="cc-main" style="max-width:560px;margin:6vh auto"><div class="card"><h2>Contacts</h2><p class="muted">The people the family bot knows. Details are private.</p>
+   <table><thead><tr><th>Name</th><th>Group</th></tr></thead><tbody>${s.contacts.map(c=>h`<tr><td>${c.name}</td><td>${c.label}</td></tr>`)}</tbody></table>
+   ${LIVE?'':h`<div class="row" style="margin-top:12px"><button class="btn" data-act="logout">Sign out</button></div>`}</div></div>`.__raw;
+}
+
+function viewContacts(){
+  const d=S.data;const exposed=d.contacts.filter(c=>c._derived.exposures>0).length;
+  return h`<div class="card"><div class="row"><h2 class="grow" style="margin:0">Contact registry</h2><button class="btn pri" data-act="add">+ Add contact</button></div>
+   <div class="row" style="margin-top:10px"><input id="fq" placeholder="Search name, email, phone..." class="grow" value="${S.filter.q}">
+    <select id="fs"><option value="">All statuses</option>${['whitelist','greylist','blacklist'].map(x=>h`<option value="${x}" ${S.filter.status===x?'selected':''}>${x}</option>`)}</select>
+    <select id="fr"><option value="">All roles</option>${['adult','child'].map(x=>h`<option value="${x}" ${S.filter.role===x?'selected':''}>${x}</option>`)}</select></div>
+   ${exposed?h`<div class="alert bad"><b>${exposed} contact(s) can run Admin-only commands</b> under the live rules (home network, admin, errors, update tesco). ${TX.exposed}</div>`:''}
+   <div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Status</th><th>Name (alias)</th><th>${tip('ID','Permanent contact ID, never reused. Format: creation date + a 4-digit counter.')}</th><th>${tip('Level','Max bot level. 1-2 keyword only; 3-4 add fuzzy matching.')}</th><th>${tip('Primary','The first phone/email is where broadcasts are delivered.')}</th><th>Other</th><th>Joined</th><th>Flags</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>`;
+}
+function renderRows(){
+  const body=$('#rows');if(!body)return;const q=S.filter.q.trim().toLowerCase();
+  const rows=S.data.contacts.filter(c=>(!S.filter.status||c.status===S.filter.status)&&(!S.filter.role||c.role===S.filter.role)&&(!q||[c.full_name,c.friendly_name].concat(c.identities).join(' ').toLowerCase().includes(q)));
+  body.innerHTML=rows.map(c=>h`<tr class="click" data-act="edit" data-id="${c.contact_id}"><td>${raw(statusBadge(c.status))}</td>
+   <td><b>${c.full_name}</b> <span class="muted">(${c.friendly_name})</span>${c.protected?h` <span class="badge b-info">protected</span>`:''}<div class="muted">${c.role}</div></td>
+   <td class="mono">${c.contact_id}</td><td>${c.max_bot_level}</td><td class="mono">${c.identities[0]||''}</td><td class="mono">${c.identities.slice(1).join(', ')}</td>
+   <td>${c._derived.joined_count}${c.pin_set?h` <span class="badge b-grey" title="A PIN is set">PIN</span>`:''}</td>
+   <td>${c._derived.exposures?h`<span class="badge b-bad" title="Admin-only commands this contact can run under the live rules">${c._derived.exposures} exposed</span> `:''}${c._derived.needs_review?h`<span class="badge b-warn" title="Commands added since this contact was last reviewed">${c._derived.needs_review} to review</span>`:''}</td>
+   <td style="white-space:nowrap">${c._derived.exposures&&!c.protected?h`<button class="btn sm" data-act="floor" data-id="${c.contact_id}">Close exposures</button> `:''}${c.protected?'':h`<button class="btn sm danger" data-act="del" data-id="${c.contact_id}">Delete</button>`}</td></tr>`.__raw).join('')||'<tr><td colspan="9" class="muted">No contacts match.</td></tr>';
+}
+
+async function viewMatrix(){
+  const m=await api('GET','/api/matrix');const fl=new Set(m.floor);
+  return h`<div class="card"><h2>Command matrix <span class="muted" style="font-size:12px">what the live gate allows, per contact</span></h2>
+   <p class="muted">Green tick = allowed. <span style="color:#ffb3a8">Red</span> = a Admin-only command a non-admin can run (exposure). Orange columns are the Admin-only floor.</p>
+   <div class="matrix-wrap"><table class="matrix"><thead><tr><th class="n">Contact</th>${m.keys.map(k=>h`<th class="k ${fl.has(k)?'floor':''}">${k}</th>`)}</tr></thead>
+   <tbody>${m.rows.map(r=>h`<tr><td class="n"><b>${r.name}</b></td>${m.keys.map(k=>{const a=r.allowed[k];const ex=a&&fl.has(k)&&!r.protected;return raw('<td class="c '+(ex?'exp':a?'yes':'no')+'" title="'+esc(r.name+': '+k+(a?' allowed':' denied'))+'">'+(a?'&#10003;':'&middot;')+'</td>');})}</tr>`)}</tbody></table></div></div>`.__raw;
+}
+async function viewUnknown(){
+  const r=await api('GET','/api/unknown-senders');
+  return h`<div class="card"><h2>Unknown senders</h2><p class="muted">Numbers that texted the bot and are not contacts. The live bot logs them and does not reply. Read from the live file (read-only).</p>
+   <table><thead><tr><th>Number</th><th>First seen</th><th>Last seen</th><th>Messages</th><th></th></tr></thead><tbody>${r.senders.map(s=>h`<tr><td class="mono">${s.masked}</td><td>${fmt(s.first_seen)}</td><td>${fmt(s.last_seen)}</td><td>${s.message_count}</td><td><button class="btn sm" data-act="addfrom" data-id="${s.id}">Add as contact</button></td></tr>`)}</tbody></table>${r.senders.length?'':h`<p class="muted">None.</p>`}</div>`.__raw;
+}
+async function viewRequests(){
+  const r=await api('GET','/api/sub-requests');
+  return h`<div class="card"><h2>Refused subscribe requests</h2><p class="muted">People who texted s{code} or u{code} and were refused by the live bot. Useful when deciding eligibility.</p>
+   <table><thead><tr><th>Who</th><th>Action</th><th>Code</th><th>Reason</th><th>When</th></tr></thead><tbody>${r.requests.map(x=>h`<tr><td>${x.who}</td><td>${x.action}</td><td>${code(x.format_id)}</td><td>${x.reason}</td><td>${fmt(x.ts)}</td></tr>`)}</tbody></table>${r.requests.length?'':h`<p class="muted">None.</p>`}</div>`.__raw;
+}
+async function viewDeleted(){
+  const r=await api('GET','/api/deleted');
+  return h`<div class="card"><h2>Deleted contacts <span class="badge b-grey">read only</span></h2><p class="muted">The last state of each deleted contact, PIN removed. Deleted contacts can never be restored.</p>
+   <table><thead><tr><th>ID</th><th>Name</th><th>Was</th><th>Deleted</th><th>By</th><th></th></tr></thead><tbody>${r.deleted.map(x=>h`<tr><td class="mono">${x.contact_id}</td><td>${x.friendly_name}</td><td>${x.status}</td><td>${fmt(x.deleted_at)}</td><td>${x.deleted_by}</td><td><button class="btn sm" data-act="viewdel" data-id="${x.contact_id}">View</button></td></tr>`)}</tbody></table>${r.deleted.length?'':h`<p class="muted">None.</p>`}</div>`.__raw;
+}
+async function viewAudit(){
+  const r=await api('GET','/api/audit');
+  return h`<div class="card"><h2>Change log</h2><p class="muted">Append-only. Never records PINs or phone numbers/emails.</p>
+   <table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Contact</th><th>What changed</th></tr></thead><tbody>${r.entries.map(e=>h`<tr><td>${fmt(e.ts)}</td><td>${e.actor}</td><td>${e.action}</td><td>${e.name||''} <span class="muted mono">${e.contact_id||''}</span></td><td>${(e.changes||[]).map(c=>h`<div>${c.summary}</div>`)}${e.note?h`<div class="muted">${e.note}</div>`:''}</td></tr>`)}</tbody></table>${r.entries.length?'':h`<p class="muted">Nothing yet.</p>`}</div>`.__raw;
+}
+function sendingBox(w){
+  if(!LIVE||!w.sending||!w.sending.can_send)return h`<div class="alert info">The shadow never sends messages.</div>`;
+  return h`<div class="feat"><label class="inline"><input type="checkbox" id="wsend" ${w.send_enabled?'checked':''}> <b>Sending is ${w.send_enabled?'ON':'OFF'}</b>: tick to send the welcome when a contact is created and the goodbye when one is deleted</label>
+    <div class="muted" style="margin-top:6px">When ON, those messages go into the live message queue and are sent within seconds, between ${w.sending.quiet_hours} (otherwise at 07:00). The tick boxes on the Review step and in the Delete dialog let you skip one. When OFF, nothing is queued and the log says why. Save to apply.</div></div>`;
+}
+async function viewWelcome(){
+  const w=await api('GET','/api/welcome');
+  return h`<div class="card"><h2>Welcome and goodbye wording</h2><div class="alert info">${w.note} Only the placeholder {name} is allowed. No links.</div>
+   ${sendingBox(w)}
+   <label>Welcome (queued when a contact is created)</label><textarea id="ww" rows="3" style="width:100%">${w.welcome}</textarea><div class="pre" id="wwp">${w.preview.welcome}</div>
+   <label>Goodbye (queued when a contact is deleted)</label><textarea id="wg" rows="3" style="width:100%">${w.goodbye}</textarea><div class="pre" id="wgp">${w.preview.goodbye}</div>
+   <div class="row" style="margin-top:10px"><button class="btn pri" data-act="savewelcome">Save wording</button></div></div>`.__raw;
+}
+async function viewStatus(){
+  const [s,o]=await Promise.all([api('GET','/api/status'),api('GET','/api/outbox')]);const c=s.catalogue;
+  return h`<div class="card"><h2>${LIVE?'Status':'Shadow status'}</h2>
+   ${s.live_changed_since_seed?h`<div class="alert warn">The live contacts file has changed since this copy was seeded (for example someone subscribed by text). Run the equivalence tool to see the difference, or re-seed.</div>`:''}
+   ${!s.live_file_found?h`<div class="alert warn">The live contacts file could not be read from here, so drift cannot be checked.</div>`:''}
+   <div class="kv"><div>Mode</div><div>${LIVE?'LIVE: edits the real contacts file; goodbyes are logged, not sent':s.mode+': private copy, nothing sent'}</div>${LIVE?'':h`<div>Seeded</div><div>${fmt(s.seeded_at)} (IDs dated ${s.id_date||''})</div>`}
+   <div>${LIVE?'Contacts file':'Shadow file'}</div><div class="mono">${s.shadow_digest}</div>${LIVE?'':h`<div>Live file</div><div class="mono">${s.live_digest||'unreadable'}</div>`}
+   <div>Command catalogue</div><div>${c.source}, ${c.keys} keys, version ${c.version}</div><div>Subscription masters</div><div>${s.subscription_masters}</div>
+   <div>Live message formats file</div><div>${s.formats_file_readable?'readable':'not readable'}</div><div>Welcome / goodbye messages logged</div><div>${s.outbox_entries}</div></div>
+   ${c.rules_drift.length?h`<div class="alert bad"><b>The live code no longer matches the rules this console reproduces:</b> ${c.rules_drift.map(d=>d.function+' ('+d.status+')').join(', ')}. Re-check before trusting any result.</div>`:h`<div class="alert ok">The live functions this console reproduces match the reference copy.</div>`}
+   ${c.new_keys.length?h`<div class="alert warn">New commands in the live code since the snapshot: ${c.new_keys.join(', ')}. They show as "to review" on every contact.</div>`:''}
+   ${c.missing_keys.length?h`<div class="alert warn">Commands in the snapshot that the live code no longer has: ${c.missing_keys.join(', ')}.</div>`:''}
+   ${c.flags.per_minute_caps_ineffective?h`<div class="alert info">Known live defect: the per-minute rate caps never trigger (the orchestrator defines _record_reply twice). Only the gap between messages is enforced.</div>`:''}
+   ${c.warnings.map(w=>h`<div class="alert warn">${w}</div>`)}</div>
+   <div class="card"><h2>Welcome and goodbye messages</h2><p class="muted">${TX.outboxNote}</p>
+   ${o.entries.map(e=>h`<div class="pre" style="margin-bottom:6px">${fmt(e.ts)} ${e.kind} to ${e.to} (${e.mode})\n${e.text}</div>`)}${o.entries.length?'':h`<p class="muted">None yet.</p>`}</div>`.__raw;
+}
+
+let W=null;
+const STEPS=['Who','Trust & limits','Features','Commands','Data','Subscriptions','Review'];
+const SYS=['admin','adult2','child1'];
+function lockedKeys(){const o=[];(S.cat.features||[]).forEach(f=>{if(f.kind==='locked')f.keys.forEach(k=>o.push(k.key));});return o;}
+const CALLING_CODES=new Set('1 7 20 27 30 31 32 33 34 36 39 40 41 43 44 45 46 47 48 49 51 52 53 54 55 56 57 58 60 61 62 63 64 65 66 81 82 84 86 90 91 92 93 94 95 98 211 212 213 216 218 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 260 261 262 263 264 265 266 267 268 269 290 291 297 298 299 350 351 352 353 354 355 356 357 358 359 370 371 372 373 374 375 376 377 378 379 380 381 382 383 385 386 387 389 420 421 423 500 501 502 503 504 505 506 507 508 509 590 591 592 593 594 595 596 597 598 599 670 672 673 674 675 676 677 678 679 680 681 682 683 685 686 687 688 689 690 691 692 850 852 853 855 856 880 886 960 961 962 963 964 965 966 967 968 970 971 972 973 974 975 976 977 992 993 994 995 996 998'.split(' '));
+const CC_NAMES={'44':'United Kingdom','1':'USA / Canada','27':'Countryland','353':'Ireland','61':'Australia','64':'New Zealand','49':'Germany','33':'France','34':'Spain','31':'Netherlands','39':'Italy','351':'Portugal','971':'United Arab Emirates','91':'India'};
+function digits(v){return String(v==null?'':v).replace(/\D/g,'');}
+function splitPhone(v){const d=digits(v);for(const n of [3,2,1]){const c=d.slice(0,n);if(CALLING_CODES.has(c))return {cc:c,num:d.slice(n)};}return {cc:d.slice(0,2),num:d.slice(2)};}   // any split joins back to the same digits
+function phoneValue(x){const cc=digits(x.cc),n0=digits(x.num);if(!cc&&!n0)return '';const n=(!x.keep0&&n0.startsWith('0'))?n0.slice(1):n0;return '+'+cc+n;}
+function mkPhone(v,primary){const sp=v?splitPhone(v):{cc:'',num:''};return {kind:'phone',cc:sp.cc,num:sp.num,keep0:sp.num.startsWith('0'),value:v||'',primary:!!primary};}   // a zero already stored after the code is kept
+function phonePreview(x){const cc=digits(x.cc),n=digits(x.num);if(!cc&&!n)return 'Enter the country code (for example 44, 1 or 27) and the number.';
+  let m='Will be stored as '+phoneValue(x);const nm=CC_NAMES[cc];
+  if(nm)m+='  ('+nm+')';else if(cc&&!CALLING_CODES.has(cc))m+='  - '+cc+' is not a calling code I know, so check it';
+  if(!x.keep0&&n.startsWith('0'))m+='  - the leading 0 is dropped';return m;}
+function idItems(list){return (list||[]).map((v,i)=>String(v).includes('@')?{kind:'email',value:v,primary:i===0}:mkPhone(v,i===0));}
+function blankWiz(prefill){
+  const ids=prefill?[String(prefill).includes('@')?{kind:'email',value:prefill,primary:true}:mkPhone(prefill,true)]:[mkPhone('',true)];
+  return {mode:'create',id:null,baseDigest:S.data.digest,step:1,maxStep:1,ack:{},autoElig:[],protected:false,preset:'friend',
+    draft:{full_name:'',friendly_name:'',status:'greylist',role:'adult',max_bot_level:'2',rate_per_min:'',rate_secs:'',token_cap:'0',print_cap:'0',fe_enabled:false,emoji:null},
+    ids,sysTags:[],labels:['greylist'],pin:{new:'',clear:false,set:false},allowed:new Set(lockedKeys()),scope:[],eligible:[],joined:[],removeJoined:new Set(),
+    detail:null,preview:null,errors:null,exposures:[],review:[],preserved:[]};
+}
+function fromDetail(det){
+  const c=det.contact;
+  return {mode:'edit',id:c.contact_id,baseDigest:det.digest,step:1,maxStep:7,ack:{},autoElig:[],protected:!!c.protected,
+    draft:{full_name:c.full_name,friendly_name:c.friendly_name,status:c.status,role:c.role,max_bot_level:String(c.max_bot_level||''),
+      rate_per_min:c.rate_limit_per_min==null?'':String(c.rate_limit_per_min),rate_secs:c.rate_limit_secs==null?'':String(c.rate_limit_secs),
+      token_cap:c.token_cap_month==null?'':String(Math.round(c.token_cap_month/1e6)),print_cap:c.print_cap_week==null?'':String(c.print_cap_week),fe_enabled:!!c.fe_enabled,emoji:c.emoji||null},
+    ids:idItems(c.identities),sysTags:(c.tags||[]).filter(t=>SYS.includes(t)),labels:(c.tags||[]).filter(t=>!SYS.includes(t)),
+    pin:{new:'',clear:false,set:!!c.pin_set},
+    allowed:new Set(c.protected?det.permissions.allowed_keys:det.permissions.suggested_allowed_keys),
+    scope:(c.data_scope||[]).map(e=>({source:e.source,detail:e.detail||'full',label:e.label||''})),
+    eligible:(c.subscription_eligible||[]).slice(),joined:(c.subscriptions||[]).slice(),removeJoined:new Set(),
+    detail:det,preview:null,errors:null,exposures:det.permissions.exposures,review:det.permissions.needs_review,preserved:det.permissions.preserved};
+}
+async function openWizard(id,prefill){
+  try{W=id?fromDetail(await api('GET','/api/contacts/'+id)):blankWiz(prefill);}catch(e){toast(e.message,'bad');return;}
+  renderWizard();
+}
+function buildIds(){
+  const items=W.ids.map(x=>({v:x.kind==='phone'?normPhone(x.value):String(x.value||'').trim().toLowerCase(),p:x.primary})).filter(x=>x.v);
+  const prim=items.find(x=>x.p)||items[0];if(!prim)return [];
+  const out=[prim.v];items.forEach(x=>{if(x!==prim&&!out.includes(x.v))out.push(x.v);});return out;
+}
+function payload(){
+  const d=W.draft;
+  const draft={full_name:d.full_name,friendly_name:d.friendly_name,status:d.status,role:d.role,max_bot_level:d.max_bot_level===''?null:Number(d.max_bot_level),
+    identities:buildIds(),tags:W.sysTags.concat(W.labels),data_scope:W.scope.filter(r=>r.source).map(r=>{const e={source:r.source,detail:r.detail};if(r.label)e.label=r.label;return e;}),
+    subscription_eligible:W.eligible.slice(),rate_limit_per_min:numOrNull(d.rate_per_min),rate_limit_secs:numOrNull(d.rate_secs),
+    token_cap_month:(v=>v!=null?v*1000000:null)(numOrNull(d.token_cap)),print_cap_week:numOrNull(d.print_cap),fe_enabled:d.fe_enabled===true||d.fe_enabled==='true',emoji:d.emoji||null};
+  if(W.pin.new)draft.pin=W.pin.new;
+  if(W.pin.clear)draft.clear_pin=true;
+  if(W.mode==='edit'&&W.removeJoined.size)draft.subscriptions=W.joined.filter(c=>!W.removeJoined.has(c));
+  return {draft,allowed_keys:Array.from(W.allowed)};
+}
+function renderWizard(){
+  const m=$('#main'),w=W;if(!m||!w)return;
+  m.innerHTML=h`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${w.mode==='create'?'Add contact':'Edit: '+w.draft.friendly_name} ${w.id?h`<span class="mono muted">${w.id}</span>`:''} ${w.protected?h`<span class="badge b-info">protected admin</span>`:''}</h2><button class="btn" data-act="wcancel">Cancel</button></div>
+   <div class="steps" style="margin-top:12px">${STEPS.map((s,i)=>h`<button data-act="wstep" data-n="${i+1}" class="${w.step===i+1?'on':i+1<w.step?'done':''}" ${w.mode==='create'&&i+1>w.maxStep?raw('disabled title="Complete the earlier steps first"'):''}>${i+1}. ${s}</button>`)}</div>
+   <div id="step"></div>
+   <div class="row" style="margin-top:14px"><button class="btn" data-act="wcancel">Cancel</button><button class="btn" data-act="wback" ${w.step===1?'disabled':''}>Back</button>${w.step<7?h`<button class="btn pri" data-act="wnext">Next</button>`:h`<button class="btn pri" data-act="wsave" id="savebtn">Save contact</button>`}${w.mode==='edit'&&w.step<7?h`<button class="btn" data-act="wsaveexit" title="Save everything changed so far in this contact and go back to the list">Save and exit</button>`:''}</div><div id="werr" style="margin-top:10px"></div></div>`.__raw;
+  $('#step').innerHTML=[null,step1,step2,step3,step4,step5,step6,step7][w.step]().__raw;
+  $$('#step input[data-ind="1"]').forEach(c=>{c.indeterminate=true;});
+  if(w.step===7)loadPreview();
+}
+const FG=['family','greylist'];
+function tagsInUse(){const set=new Set(W.labels);if(W.mode==='create')FG.forEach(t=>set.add(t));((S.data&&S.data.contacts)||[]).forEach(c=>(c.tags||[]).forEach(t=>{if(!SYS.includes(t))set.add(t);}));return Array.from(set).sort();}
+function idList(kind){
+  const rows=W.ids.map((x,i)=>({x,i})).filter(r=>r.x.kind===kind);
+  return h`${rows.map(r=>kind==='phone'
+    ?h`<div style="margin-bottom:10px"><div class="row"><span class="muted">+</span><input data-cc="${r.i}" value="${r.x.cc}" placeholder="44" inputmode="numeric" maxlength="3" style="width:64px" title="Country code without the plus: 44, 1, 27 ..."><input data-num="${r.i}" value="${r.x.num}" placeholder="07700900000" inputmode="tel" class="grow"><label class="inline"><input type="radio" name="primary" data-prim="${r.i}" ${r.x.primary?'checked':''}> primary</label><button class="btn sm" data-act="rmid" data-i="${r.i}">Remove</button></div><div class="muted" data-prev="${r.i}" style="margin-top:3px">${phonePreview(r.x)}</div></div>`
+    :h`<div class="row" style="margin-bottom:6px"><input data-id-i="${r.i}" value="${r.x.value}" placeholder="name@example.com" class="grow"><label class="inline"><input type="radio" name="primary" data-prim="${r.i}" ${r.x.primary?'checked':''}> primary</label><button class="btn sm" data-act="rmid" data-i="${r.i}">Remove</button></div>`)}<button class="btn sm" data-act="addid" data-kind="${kind}">+ Add ${kind}</button>`;
+}
+const EMOJI_OPTS=['👨🏼','👩🏻','👴🏼','👵🏼','👨🏽','👩🏽','👨🏿','👩🏿','👧🏼','👦🏼','👧🏽','👦🏽','🧑','👤','😊','⭐','🏠'];
+function step1(){
+  const w=W,d=w.draft;
+  return h`<div style="max-width:50%">${w.mode==='create'?h`<div class="row" style="margin-bottom:8px"><span class="muted">Start from:</span><button class="btn sm ${w.preset==='friend'?'pri':''}" data-act="preset" data-p="friend">Friend (subscriptions only)</button><button class="btn sm ${w.preset==='family'?'pri':''}" data-act="preset" data-p="family">Family member</button><span class="muted">Presets only fill in defaults (and tick the matching family or greylist tag). You can change everything.</span></div>`:''}
+   <div class="grid2"><div><label>Full name</label><input data-bind="full_name" value="${d.full_name}" style="width:100%"></div><div><label>Friendly name (used in messages)</label><input data-bind="friendly_name" value="${d.friendly_name}" style="width:100%"></div>
+   <div><label>Role</label><select data-bind="role">${['adult','child'].map(x=>h`<option ${d.role===x?'selected':''}>${x}</option>`)}</select></div><div></div></div>
+      <h3>Display emoji <span class="muted" style="font-size:11px;text-transform:none;letter-spacing:0">optional</span></h3>${raw(EMOJI_OPTS.map(em=>'<button data-act="emoji" data-e="'+em+'" style="font-size:1.3rem;padding:3px 6px;background:'+(d.emoji===em?'rgba(74,124,247,.25)':'#131720')+';border:1px solid '+(d.emoji===em?'rgba(74,124,247,.5)':'var(--line)')+';border-radius:7px;cursor:pointer">'+em+'</button>').join('')+(d.emoji?'<button data-act="emoji" data-e="" style="font-size:.75rem;padding:5px 8px;background:#131720;border:1px solid var(--line);border-radius:7px;cursor:pointer;color:var(--dim)">✕ clear</button>':''))}<div class="muted" style="margin-bottom:8px">Shown in message pickers. Leave blank for a default.</div>
+   <h3>Phone numbers</h3>${idList('phone')}<h3>Email addresses</h3>${idList('email')}
+   <div class="muted" style="margin-top:6px">At least one is needed. ${tip('Primary','Broadcasts are delivered to the primary (first) address. Choosing a different primary moves delivery.')} is where messages are delivered. Phone numbers: the country code without the plus in the first box (44, 1, 27...), then the number as you would dial it at home; one leading 0 is dropped. The line under each number shows exactly what will be stored.</div>
+   <h3>Tags</h3><div>${w.sysTags.map(t=>h`<span class="chip" title="System tag: locked">${t} &#128274;</span>`)}</div>
+   <div style="margin-top:6px">${tagsInUse().length?tagsInUse().map(t=>h`<label class="inline" style="margin-right:16px"><input type="checkbox" data-act="tag" data-t="${t}" ${w.labels.includes(t)?'checked':''}> ${t}</label>`):h`<span class="muted">No other tags are in use yet.</span>`}</div>
+   <div class="muted" style="margin-top:6px">${tip('Family or greylist','A contact is one or the other. A new contact starts as greylist. The tag is a label (it decides Family or Friend on the summary page); the status on step 2 is what changes how the bot treats them.')}: choosing one unticks the other. Tags can only be chosen from the ones already in use on a contact, so a typo cannot create a new one. ${tip('System tags','admin, adult2 and child1 choose the rate class, the PIN flow and announcement routing, so they cannot be added or removed here.')} are locked.</div></div>`;
+}
+function step2(){
+  const w=W,d=w.draft,k=S.cat.constants||{};
+  const cls=w.sysTags.includes('admin')?[k.RATE_LIMIT_ADMIN,k.RATE_CAP_ADMIN]:d.status==='whitelist'?[k.RATE_LIMIT_WHITELIST,k.RATE_CAP_WHITELIST]:[k.RATE_LIMIT_GREYLIST,k.RATE_CAP_GREYLIST];
+  const u=w.detail&&w.detail.effective.usage;
+  return h`<div style="max-width:50%"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px"><div style="display:flex;flex-direction:column"><label>Status</label><select data-bind="status" style="margin-top:auto;width:100%" ${w.protected?'disabled':''}>${['whitelist','greylist','blacklist'].map(x=>h`<option ${d.status===x?'selected':''}>${x}</option>`)}</select>${d.status==='blacklist'?h`<div class="alert warn" style="margin-top:6px">Blacklist: silently drops every message.</div>`:''}</div>${d.status==='greylist'&&!w.protected?h`<div style="display:flex;flex-direction:column"><label>Family Events</label><select data-bind="fe_enabled" style="margin-top:auto;width:100%"><option value="false" ${!d.fe_enabled||d.fe_enabled==='false'?'selected':''}>Not included</option><option value="true" ${d.fe_enabled===true||d.fe_enabled==='true'?'selected':''}>Enabled — can add to events</option></select></div>`:h`<div></div>`}<div style="display:flex;flex-direction:column"><label>Max bot level <span class="muted" style="font-size:.8rem;font-weight:400">(required)</span></label><select data-bind="max_bot_level" style="margin-top:auto;width:100%"><option value="" ${d.max_bot_level===''?'selected':''}>choose...</option>${[1,2,3,4].map(x=>h`<option value="${x}" ${String(x)===String(d.max_bot_level)?'selected':''}>${x}</option>`)}</select></div><div style="display:flex;flex-direction:column"><label>${tip('Min gap (secs)','Blank = class default. Enforced.')}</label><input type="number" min="0" step="0.5" data-bind="rate_secs" value="${d.rate_secs}" placeholder="default ${cls[0]}" style="margin-top:auto;width:100%"></div><div style="display:flex;flex-direction:column"><label>${tip('Messages per minute','Blank = class default. Not yet enforced.')}</label><input type="number" min="1" step="1" data-bind="rate_per_min" value="${d.rate_per_min}" placeholder="default ${cls[1]}" style="margin-top:auto;width:100%"></div><div style="display:flex;flex-direction:column"><label>${tip('Token cap / month (M)','0 = none allowed; blank = no cap.')}</label><input type="text" inputmode="numeric" data-bind="token_cap" value="${d.token_cap}" placeholder="e.g. 50" style="margin-top:auto;width:100%" min="0" max="999" oninput="var n=Number(this.value);var s=this.nextElementSibling;if(s)s.textContent=(!isNaN(n)&&this.value!==''&&n>=0)?'= '+(n*1e6).toLocaleString()+' tokens':''"><span class="muted">${d.token_cap!=null&&d.token_cap!==''?(Number(d.token_cap)*1e6).toLocaleString()+' tokens':''}</span></div><div style="display:flex;flex-direction:column"><label>${tip('Print cap / week','0 = none allowed; blank = no cap.')}</label><input type="number" min="0" data-bind="print_cap" value="${d.print_cap}" placeholder="no cap" style="margin-top:auto;width:100%"><span class="muted">${u&&u.tracked?'Used this week: '+u.pages_used:''}</span></div></div>
+   <h3>PIN</h3><div class="row"><span>${w.pin.set?h`<span class="badge b-ok">PIN is set</span>`:h`<span class="badge b-grey">no PIN</span>`}</span>
+   <input data-pin="new" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="${w.pin.set?'new PIN (4-8 digits)':'set a PIN (4-8 digits)'}" value="${w.pin.new}" style="width:210px">
+   ${w.pin.set?h`<label class="inline"><input type="checkbox" data-pin="clear" ${w.pin.clear?'checked':''}> clear the PIN</label>`:''}</div>
+   <div class="muted">The PIN is never shown again. ${w.sysTags.includes('adult2')?'It unmasks private calendar entries.':h`The live bot only runs the PIN flow for the contact with the 'adult2' tag, so a PIN here does nothing until the bot is patched.`}</div></div>`;
+}
+function step3(){
+  const w=W;
+  if(w.protected)return h`<div class="alert info">The protected admin always has every command. Nothing to choose here.</div>`;
+  return h`<div class="alert info"><b>Features</b> are what this person can ask the bot for by texting a keyword, such as today or f1. <b>Subscriptions</b> (step 6) are what the bot sends them without being asked, after they text a code such as s6711. Ticking F1 or National Rugby here pre-ticks the matching subscription list in step 6, which you can untick.<br>Tick the features this person gets, then refine in step 4. Admin-only features can only be removed.${w.review.length?h`<br><b>New commands to review:</b> ${w.review.join(', ')} (unticked by default).`:''}</div>
+   ${S.cat.features.map(f=>{const keys=f.keys.map(k=>k.key),n=keys.filter(k=>w.allowed.has(k)).length,floor=f.kind==='floor',locked=f.kind==='locked',dis=locked||(floor&&n===0);
+    return h`<div class="feat ${floor?'floor':''}"><label class="inline"><input type="checkbox" data-act="feat" data-id="${f.id}" data-ind="${n>0&&n<keys.length?1:0}" ${n===keys.length&&n>0?'checked':''} ${dis?'disabled':''}> <b>${f.label}</b></label>
+     ${locked?h` <span class="badge b-ok">always on</span>`:''}${floor?h` <span class="badge b-warn">Admin only</span>`:''}${f.id==='unclassified'?h` <span class="badge b-warn">new</span>`:''}
+     <div class="muted">${f.desc}</div><div class="keys">${f.keys.map(k=>h`<span class="chip ${w.allowed.has(k.key)?'':'muted'}" title="${k.phrases.join(', ')}">${k.key}</span>`)}</div>
+     ${floor&&n>0?h`<div class="alert bad">Allowed today under the live rules: ${keys.filter(k=>w.allowed.has(k)).join(', ')}. Untick to deny.</div>`:''}</div>`;})}
+   ${Array.from(w.allowed).some(k=>!lockedKeys().includes(k))?'':ackBox(3,'This person gets the essentials only (help, subscribe and unsubscribe). No other features.')}`;
+}
+const SINGLE={f1:'Formula 1 is one command. Its sub-commands (next, results, standings, schedule, tv and live) are chosen after the permission check, so they cannot be allowed or denied one by one without a change to the bot. There is no single keyword that subscribes someone to everything; subscriptions are per code in step 6.',
+  train:'Trains is one command: train home, london, work and delay cannot be split.'};
+function dual(f){
+  const w=W,al=f.keys.filter(k=>w.allowed.has(k.key)),de=f.keys.filter(k=>!w.allowed.has(k.key)),sz=Math.max(3,Math.min(8,f.keys.length));
+  const opt=k=>h`<option value="${k.key}" title="${k.phrases.join(', ')}">${k.key}</option>`;
+  return h`<div class="feat"><b>${f.label}</b> ${f.kind==='floor'?h`<span class="badge b-warn">Admin only: can only be removed</span>`:''}
+   <div class="dual" style="margin-top:6px"><div><label>Allowed</label><select multiple size="${sz}" id="al-${f.id}">${al.map(opt)}</select></div>
+   <div class="mid"><button class="btn sm" data-act="mv" data-f="${f.id}" data-d="out" title="Move selected to Not allowed">&rarr;</button><button class="btn sm" data-act="mv" data-f="${f.id}" data-d="in" ${f.kind==='floor'?'disabled':''} title="Move selected to Allowed">&larr;</button></div>
+   <div><label>Not allowed</label><select multiple size="${sz}" id="de-${f.id}">${de.map(opt)}</select></div></div>${SINGLE[f.id]?h`<div class="muted" style="margin-top:6px">${SINGLE[f.id]}</div>`:''}</div>`;
+}
+function step4(){
+  const w=W;if(w.protected)return h`<div class="alert info">The protected admin always has every command.</div>`;
+  const feats=S.cat.features.filter(f=>f.kind!=='locked'&&f.keys.some(k=>w.allowed.has(k.key)));
+  if(!feats.length)return h`<div class="alert info">Nothing is ticked in step 3, so there are no commands to refine. This person can only use help, subscribe and unsubscribe.</div>`;
+  return h`<div class="alert info">Move commands between Allowed and Not allowed. ${tip('Single commands','F1, trains and rugby are single commands in the live bot. They cannot be split into sub-commands without a code change.')} are shown as one item. Hover a command to see the phrases that trigger it.</div>${feats.map(dual)}${ackBox(4,'I have looked through the commands for each ticked feature.')}`;
+}
+function step5(){
+  const w=W,known=Object.keys(SOURCES);
+  return h`<div class="alert warn">Data sources decide <b>whose information</b> this person sees. They choose which version of today, week, cal and the school commands the person gets, and which scheduled broadcasts match them. A source such as Admin's work calendar shows that calendar to this person. With none, they get no calendar or school information. Add a source only on purpose.</div>
+   <div class="alert info">${tip('Detail levels','The live code never reads "detail" (it looks for a key called "level"), so every source behaves as full. The setting is recorded for later.')} are recorded but not applied yet.</div>
+   ${w.scope.map((r,i)=>h`<div class="feat"><div class="row"><select data-sc="source" data-i="${i}"><option value="">choose source...</option>${known.concat(known.includes(r.source)||!r.source?[]:[r.source]).map(s=>h`<option ${r.source===s?'selected':''}>${s}</option>`)}</select>
+    <select data-sc="detail" data-i="${i}">${['full','summary','highlight'].map(x=>h`<option ${r.detail===x?'selected':''}>${x}</option>`)}</select>
+    <input data-sc="label" data-i="${i}" value="${r.label}" placeholder="label (optional, e.g. a child's name)"><button class="btn sm danger" data-act="rmscope" data-i="${i}">Remove</button></div>
+    <div class="muted">${SOURCES[r.source]||(r.source?'Not one of the known sources.':'')}</div></div>`)}
+   ${w.scope.length?'':h`<p class="muted">No data sources: this person gets no calendar or school information.</p>`}
+   <button class="btn sm" data-act="addscope">+ Add data source</button>
+   ${w.scope.length?'':ackBox(5,'This person gets no data sources: no calendar or school information.')}`;
+}
+function step6(){
+  const w=W,ms=S.masters,eff=w.detail&&w.detail.effective;
+  return h`<div class="alert info">Eligible = what you allow this person to join. Joined = what they chose by texting s{code}. Joined is always a subset of eligible: removing eligibility removes the join.</div>
+   <div class="alert warn">The live subscribe handler checks only the person's status tier, not this list. Until cutover patch C2 the list is a record, not a control.</div>
+   ${w.autoElig.length?h`<div class="alert info">Pre-ticked from step 3: ${w.autoElig.map(g=>{const m=ms.keys.find(x=>x.key===g);return m?m.label:g;}).join(', ')}. Untick any that this person should not be able to subscribe to.</div>`:''}
+   <h3>Eligible lists <span class="muted">(masters: ${ms.source})</span></h3>
+   ${ms.keys.map(k=>h`<div class="feat"><label class="inline"><input type="checkbox" data-act="elig" data-k="${k.key}" ${w.eligible.includes(k.key)?'checked':''}> <b>${k.label}</b></label><div class="keys">${ms.masters.filter(m=>m.group===k.key).map(m=>h`<span class="chip ${m.active?'':'muted'}">${code(m.code)} ${m.name}${m.active?'':' (inactive)'}</span>`)}</div></div>`)}
+   ${w.eligible.length?'':ackBox(6,'This person may join no subscription lists.')}
+   ${eff?h`<h3>Joined, and what the live handler would allow</h3><table><thead><tr><th>Code</th><th>Subscription</th><th>Joined</th><th>Eligible (this list)</th><th>${tip('Live tier rule','What the live subscribe handler checks: the format is subscription-eligible and the contact\'s status is in its eligible tiers.')}</th></tr></thead><tbody>${eff.subscriptions.rows.map(r=>{const el=w.eligible.includes(r.group),dis=r.tier_rule_allows!==null&&r.tier_rule_allows!==el;
+     return h`<tr><td>${code(r.code)}</td><td>${r.name}</td><td>${r.joined?h`<label class="inline"><input type="checkbox" data-act="rmjoin" data-c="${r.code}" ${w.removeJoined.has(r.code)?'checked':''}> remove join</label>`:'no'}</td><td>${el?'yes':'no'}</td><td>${r.tier_rule_allows===null?'unknown':r.tier_rule_allows?'would allow':'would refuse'} ${dis?h`<span class="badge b-warn" title="The live handler ignores this list, so the two disagree">differs</span>`:''}</td></tr>`;})}</tbody></table>
+    ${(w.draft.status==='greylist'&&!eff.builders.some(b=>b.matches))?h`<h3>Broadcasts</h3><div class="alert info">Scheduled broadcasts only go to whitelist contacts, so none of them reach a greylist contact. Change the status in step 2 if this person should receive them.</div><div class="hide">`:h`<h3>Broadcasts</h3><div class="alert info">Broadcast eligibility is decided by status and data sources, not by the stored list. The stored list is shown for reference. Ops alerts (watchdog, failure, NAS mount) are Admin only.</div><div>`}<table><thead><tr><th>Broadcast</th><th>Wired</th><th>Would reach this contact</th><th>Why</th></tr></thead><tbody>${eff.builders.map(b=>h`<tr><td>${b.builder}${b.ops_alert?h` <span class="badge b-warn">ops: Admin only</span>`:''}</td><td>${b.wired?'yes':h`<span class="badge b-grey">not wired</span>`}</td><td>${b.matches?'yes':'no'}</td><td class="muted">${b.why}</td></tr>`)}</tbody></table>
+    <div class="muted" style="margin-top:6px">Stored broadcast list (controls nothing today): ${(w.detail.contact.broadcast_subscriptions||[]).map(c=>code(c)).map(one).join(', ')||'none'}</div></div>`:h`<p class="muted">Joined subscriptions and the broadcast table appear once the contact exists.</p>`}`;
+}
+function step7(){return h`<p class="muted">Checking...</p>`;}
+const FIELD_LABEL={tags:'Tags',features:'Features',commands:'Commands',full_name:'Full name',friendly_name:'Friendly name',identities:'Phone or email',max_bot_level:'Max bot level',pin:'PIN',token_cap_month:'Token cap',print_cap_week:'Print cap',
+  rate_limit_per_min:'Messages per minute',rate_limit_secs:'Minimum seconds between messages',data_scope:'Data sources',tags:'Tags',permissions:'Permissions',status:'Status',role:'Role',
+  subscription_eligible:'Eligible subscriptions',subscriptions:'Joined subscriptions',denied_commands:'Commands',allowed_keys:'Commands'};
+function errorsHtml(errors,lead){
+  return h`<div class="alert bad"><b>${lead||'This cannot be saved yet.'}</b></div>${Object.keys(errors).map(f=>h`<div class="alert bad"><b>${FIELD_LABEL[f]||f}</b>: ${errors[f].join('; ')} ${(FIELD_STEP[f]&&W&&FIELD_STEP[f]!==W.step)?h`<button class="btn sm" data-act="wstep" data-n="${FIELD_STEP[f]}">Go to step ${FIELD_STEP[f]}</button>`:''}</div>`)}`;
+}
+function showWerr(html){const e=$('#werr');if(e)e.innerHTML=html;else toast('Could not save. Reopen the contact and try again.','bad');}
+function setBusy(on){$$('[data-act=wnext],[data-act=wback],[data-act=wsaveexit],#savebtn').forEach(b=>{b.disabled=on||(b.dataset.act==='wback'&&W.step===1);});}
+const FIELD_STEP={features:3,commands:4,full_name:1,friendly_name:1,role:1,identities:1,tags:1,status:2,max_bot_level:2,rate_limit_per_min:2,rate_limit_secs:2,token_cap_month:2,print_cap_week:2,pin:2,permissions:3,allowed_keys:3,data_scope:5,subscription_eligible:6,subscriptions:6,protected:2,denied_commands:3};
+async function loadPreview(){
+  const box=$('#step');box.innerHTML='<p class="muted">Checking...</p>';const sb=$('#savebtn');
+  try{const p=payload();if(LIVE&&W.mode==='create'){try{S.welcome=await api('GET','/api/welcome');}catch(e){S.welcome=null;}}const r=await api('POST','/api/preview',{contact_id:W.id,draft:p.draft,allowed_keys:p.allowed_keys});W.preview=r;W.errors=null;box.innerHTML=previewHtml(r).__raw;if(sb)sb.disabled=false;}
+  catch(e){W.errors=(e.body&&e.body.errors)||{error:[e.message]};if(sb)sb.disabled=true;
+    if(e.status===409){box.innerHTML=conflictHtml().__raw;}else{box.innerHTML=errorsHtml(W.errors).__raw;}}
+}
+function conflictHtml(){return h`<div class="alert bad"><b>The contacts file changed while you were editing</b> (another save, or a contact subscribing by text). Reload to see the latest. Edits in this form will be lost.</div><button class="btn pri" data-act="wreload">Reload</button>`;}
+function welcomeBox(){
+  const sw=S.welcome||{};const name=(W.draft.friendly_name||'').trim();const text=String(sw.welcome||'').replace('{name}',name);
+  if(!LIVE)return h`<div class="alert info">The shadow never sends messages; the welcome is only logged.</div>`;
+  if(!sw.send_enabled)return h`<div class="alert warn"><b>Sending is switched off</b>, so no welcome will be sent to ${name||'them'}. Switch it on in the Welcome wording tab.</div>`;
+  return h`<div class="feat"><label class="inline"><input type="checkbox" data-act="sendwelcome" ${W.sendWelcome===false?'':'checked'}> Send the welcome message when this is saved</label>
+    <div class="pre" style="margin-top:6px">${text}</div><div class="muted">Goes to their first phone or email. Sent straight away between ${sw.sending.quiet_hours}, otherwise at 07:00.</div></div>`;
+}
+function previewHtml(r){
+  const w=W;
+  return h`${r.is_new?h`<div class="alert info">New contact. It will get the ID ${r.next_id}.</div>${welcomeBox()}`:''}
+   <h3>Warnings</h3>${r.warnings.length?r.warnings.map(x=>h`<div class="alert ${x.level==='warn'?'warn':'info'}">${x.text}</div>`):h`<p class="muted">None.</p>`}
+   <h3>What changes in the file</h3>${r.changes.length?h`<ul>${r.changes.map(c=>h`<li>${c.summary}</li>`)}</ul>`:h`<p class="muted">Nothing: this would not change the file.</p>`}
+   <h3>${r.is_new?'What they could do':'What changes in the bot\'s behaviour (live rules)'}</h3>${r.behaviour.length?h`<ul>${r.behaviour.map(x=>h`<li>${x}</li>`)}</ul>`:h`<p class="muted">No change in behaviour.</p>`}
+   ${r.pruned_subscriptions.length?h`<div class="alert warn">These joined subscriptions will end because they are no longer eligible: ${r.pruned_subscriptions.join(', ')}.</div>`:''}
+   <h3>Help menu they would see</h3><div class="pre">${r.help_menu.join('\n')}</div>`;
+}
+const RE_PHONE=/^\+[1-9]\d{7,14}$/,RE_EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+function refinable(){return (S.cat.features||[]).filter(f=>f.kind!=='locked'&&f.keys.some(k=>W.allowed.has(k.key)));}
+function ackBox(n,text){return W.mode==='create'?h`<div class="feat" style="margin-top:10px"><label class="inline"><input type="checkbox" data-act="ack" data-n="${n}" ${W.ack[n]?'checked':''}> ${text}</label></div>`:'';}
+function whole(v,lo,hi){var n=Number(v);return v===''||(/^\d+$/.test(String(v).trim())&&n>=lo&&(hi==null||n<=hi));}
+async function validateStep(n){      // returns {field:[messages]} or null; only the checks that belong to this step
+  const d=W.draft,e={};const add=(f,m)=>{(e[f]=e[f]||[]).push(m);};
+  if(n===1){
+    if(W.mode==='create'&&!W.labels.some(x=>FG.includes(x)))add('tags','tick family or greylist');
+    if(!d.full_name.trim())add('full_name','enter a full name');
+    if(!d.friendly_name.trim())add('friendly_name','enter a friendly name (used in messages)');
+    const items=W.ids.filter(x=>String(x.value||'').trim());
+    if(!items.length)add('identities','add at least one phone number or email');
+    items.forEach(x=>{const v=x.kind==='phone'?normPhone(x.value):String(x.value).trim().toLowerCase();
+      if(x.kind==='phone'){
+        if(!/^[1-9]\d{0,2}$/.test(digits(x.cc)))add('identities','country code must be 1 to 3 digits, no plus, not starting with 0 (for example 44, 1 or 27)');
+        else if(!RE_PHONE.test(v))add('identities',"'"+phoneValue(x)+"' is not a valid number: it needs 8 to 15 digits in total, including the country code");}
+      if(x.kind==='email'&&!RE_EMAIL.test(v))add('identities',"'"+x.value+"' is not a valid email address");});
+    if(!Object.keys(e).length){
+      try{await api('POST','/api/check',{contact_id:W.id,identities:buildIds(),full_name:d.full_name.trim()});}
+      catch(x){if(x.status===422&&x.body&&x.body.errors)Object.assign(e,x.body.errors);else throw x;}
+    }
+  }
+  if(n===2){
+    if(!d.max_bot_level)add('max_bot_level','choose a max bot level');
+    if(d.fe_enabled===true||d.fe_enabled==='true'){const hasEmail=W.ids.some(x=>x.kind==='email'&&String(x.value||'').trim());if(!hasEmail)add('identities','Family Events requires an email address — add one in step 1');}
+    if(W.pin.new&&!/^\d{4,8}$/.test(W.pin.new))add('pin','must be 4 to 8 digits');
+    if(!whole(d.token_cap,0,999))add('token_cap_month','must be empty or a whole number from 0 to 999 (millions)');
+    if(!whole(d.print_cap,0))add('print_cap_week','must be empty or a whole number from 0');
+    if(!whole(d.rate_per_min,1))add('rate_limit_per_min','must be empty or a whole number from 1');
+    if(d.rate_secs!==''&&!(Number(d.rate_secs)>=0))add('rate_limit_secs','must be empty or a number from 0');
+  }
+  if(n===5&&W.scope.some(r=>!r.source))add('data_scope','choose a source for every row, or remove the empty row');
+  if(W.mode==='create'){            // every step of a new contact must be used: a choice, or an explicit "none"
+    const nonLocked=Array.from(W.allowed).filter(k=>!lockedKeys().includes(k));
+    if(n===3&&!nonLocked.length&&!W.ack[3])add('features','tick at least one feature, or confirm that this person gets the essentials only');
+    if(n===4&&refinable().length&&!W.ack[4])add('commands','look through the commands for each ticked feature, then tick the box to confirm');
+    if(n===5&&!W.scope.length&&!W.ack[5])add('data_scope','add a data source, or confirm that this person gets none');
+    if(n===6&&!W.eligible.length&&!W.ack[6])add('subscription_eligible','choose a list this person may join, or confirm that they may join none');
+  }
+  return Object.keys(e).length?e:null;
+}
+async function nextStep(){
+  setBusy(true);
+  try{
+    const bad=await validateStep(W.step);
+    if(bad){setBusy(false);showWerr(errorsHtml(bad,'Fix this before continuing.').__raw);return;}
+    W.step=Math.min(7,W.step+1);W.maxStep=Math.max(W.maxStep,W.step);renderWizard();
+  }catch(e){setBusy(false);showWerr(h`<div class="alert bad">${e.message}</div>`.__raw);}
+}
+function showSaveError(e){
+  setBusy(false);
+  if(e.status===409){$('#step').innerHTML=conflictHtml().__raw;$('#werr').innerHTML='';return;}
+  if(e.body&&e.body.errors){showWerr(errorsHtml(e.body.errors).__raw);return;}
+  showWerr(h`<div class="alert bad"><b>Not saved.</b> ${e.message}</div>`.__raw);
+}
+async function finishSave(msg,kind){toast(msg,kind||'ok');W=null;await loadContacts();S.view='contacts';render();}
+async function saveWiz(){
+  const p=payload();setBusy(true);showWerr(h`<div class="muted">Saving...</div>`.__raw);
+  try{
+    let msg=TX.saved,kind='ok';
+    if(W.mode==='create'){
+      const r=await api('POST','/api/contacts',{draft:p.draft,allowed_keys:p.allowed_keys,base_digest:W.baseDigest,send_welcome:W.sendWelcome!==false});
+      if(LIVE&&r.welcome){if(r.welcome.queued)msg+=' Welcome queued to '+r.welcome.to+' for '+String(r.welcome.send_after).replace('T',' ').slice(0,16)+'.';else{msg+=' Welcome NOT sent: '+r.welcome.reason+'.';if(/could not/.test(r.welcome.reason))kind='bad';}}
+    }else await api('PUT','/api/contacts/'+W.id,{draft:p.draft,allowed_keys:p.allowed_keys,base_digest:W.baseDigest});
+    await finishSave(msg,kind);
+  }catch(e){showSaveError(e);}
+}
+async function commitEdit(){
+  const p=payload();setBusy(true);showWerr(h`<div class="muted">Saving...</div>`.__raw);
+  try{
+    const r=await api('PUT','/api/contacts/'+W.id,{draft:p.draft,allowed_keys:p.allowed_keys,base_digest:W.baseDigest});
+    await finishSave('Saved '+W.draft.friendly_name+TX.savedN((r.changes||[]).length));
+  }catch(e){showSaveError(e);}
+}
+async function saveExit(){          // edit mode: save everything changed so far and go back to the list
+  const p=payload();setBusy(true);showWerr(h`<div class="muted">Checking...</div>`.__raw);
+  try{
+    const r=await api('POST','/api/preview',{contact_id:W.id,draft:p.draft,allowed_keys:p.allowed_keys});
+    if(!r.changes.length){W=null;toast('Nothing was changed.','info');await loadContacts();S.view='contacts';return render();}
+    if(r.behaviour.length||r.pruned_subscriptions.length){          // a change in what the bot does: show it before saving
+      setBusy(false);showWerr('');
+      modal(h`<h2>Save these changes?</h2><h3>What changes in the file</h3><ul>${r.changes.map(c=>h`<li>${c.summary}</li>`)}</ul>
+       <h3>What changes in the bot's behaviour (live rules)</h3>${r.behaviour.length?h`<ul>${r.behaviour.map(x=>h`<li>${x}</li>`)}</ul>`:h`<p class="muted">None.</p>`}
+       ${r.pruned_subscriptions.length?h`<div class="alert warn">These joined subscriptions will end because they are no longer eligible: ${r.pruned_subscriptions.join(', ')}.</div>`:''}
+       <div class="row" style="margin-top:12px"><button class="btn pri" data-act="saveexitgo">Save and exit</button><button class="btn" data-act="mclose">Keep editing</button></div>`);
+      return;
+    }
+    await commitEdit();
+  }catch(e){showSaveError(e);}
+}
+
+function deleteSendBox(p){
+  if(!LIVE)return '';
+  if(!p.sending||!p.sending.enabled)return h`<div class="alert warn"><b>Sending is switched off</b>, so no goodbye will be sent to ${p.name}. Switch it on in the Welcome wording tab.</div>`;
+  return h`<div class="feat"><label class="inline"><input type="checkbox" id="delsend" checked> Send the goodbye message</label>
+    <div class="pre" style="margin-top:6px">To ${p.goodbye_to}:\n${p.goodbye_text}</div><div class="muted">Sent straight away between ${p.sending.quiet_hours}, otherwise at 07:00. Untick to delete without messaging them.</div></div>`;
+}
+async function askDelete(id){
+  let p;try{p=await api('GET','/api/contacts/'+id+'/delete-plan');}catch(e){toast(e.message,'bad');return;}
+  modal(h`<h2>Delete ${p.name}?</h2><p>This cannot be undone. The last state is kept read-only (PIN removed) and the contact can never be restored.</p>
+   ${p.joined.length?h`<div class="alert warn">Subscribed to: ${p.joined.join(', ')}. These end with the deletion.</div>`:''}
+   <h3>What happens</h3><ol>${p.cascade.map(s=>h`<li>${s.step} ${s.applied?h`<span class="badge b-ok">${TX.done}</span>`:h`<span class="badge b-grey">${TX.notrun}</span>`}</li>`)}</ol>
+   ${deleteSendBox(p)}
+   <label>Type the friendly name to confirm: <b>${p.name}</b></label><input id="delname" style="width:100%" autocomplete="off">
+   <div class="row" style="margin-top:12px"><button class="btn danger" id="delgo" data-act="delgo" data-id="${id}" data-digest="${p.digest}" disabled>Delete contact</button><button class="btn" data-act="mclose">Cancel</button></div>`);
+  const need=p.name;$('#delname').addEventListener('input',e=>{$('#delgo').disabled=e.target.value.trim()!==need;});
+}
+async function doDelete(id,digest){
+  try{
+    const sg=$('#delsend');const r=await api('POST','/api/contacts/'+id+'/delete',{confirm:true,base_digest:digest,send_goodbye:sg?sg.checked:false});
+    modal(h`<h2>${r.archived.name} was deleted</h2><ol>${r.cascade.map(s=>h`<li>${s.step} ${s.applied?h`<span class="badge b-ok">done</span>`:h`<span class="badge b-grey">${TX.notrun2}</span>`}</li>`)}</ol>
+     <div class="pre">${!LIVE?'Goodbye message (logged, NOT sent)':r.goodbye.queued?'Goodbye QUEUED to '+r.goodbye.to+' (sends '+String(r.goodbye.send_after).replace('T',' ').slice(0,16)+')':'Goodbye NOT sent ('+r.goodbye.reason+')'}:\n${r.goodbye.text}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="mclose">Close</button></div>`);
+    await loadContacts();renderView();
+  }catch(e){toast(e.message,'bad');closeModal();}
+}
+async function applyFloor(id){
+  const c=S.data.contacts.find(x=>x.contact_id===id);
+  if(!confirm(TX.floorConfirm(c?c.friendly_name:id)))return;
+  try{await api('POST','/api/contacts/'+id+'/apply-floor',{base_digest:S.data.digest});toast(TX.floorDone,'ok');await loadContacts();renderView();}
+  catch(e){toast(e.message,'bad');}
+}
+
+const ELIG_FOR={f1:'f1',rugby:'rugby_nat'};
+function autoElig(before){      // allowing F1 or National Rugby pre-ticks that eligible list in step 6 (only ever adds; Admin can untick)
+  Object.keys(ELIG_FOR).forEach(k=>{const g=ELIG_FOR[k];
+    if(W.allowed.has(k)&&!before.has(k)&&S.masters&&S.masters.keys.some(m=>m.key===g)&&!W.eligible.includes(g)){W.eligible.push(g);if(!W.autoElig.includes(g))W.autoElig.push(g);}});
+}
+function moveKeys(fid,dir){
+  const f=S.cat.features.find(x=>x.id===fid);const sel=$('#'+(dir==='out'?'al-':'de-')+fid);if(!sel||!f)return;
+  const before=new Set(W.allowed);W.ack[4]=false;
+  Array.from(sel.selectedOptions).forEach(o=>{if(dir==='out')W.allowed.delete(o.value);else W.allowed.add(o.value);});autoElig(before);renderWizard();
+}
+document.addEventListener('click',async ev=>{
+  if(!inRoot(ev.target))return;
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='login'){return doLogin();}
+  if(a==='logout'){if(LIVE){TOP.location.href='/logout';return;}await api('POST','/api/logout',{}).catch(()=>{});S.me=null;S.data=null;render();return;}
+  if(a==='sendwelcome'){W.sendWelcome=t.checked;return;}
+  if(a==='nav'){S.view=t.dataset.v;W=null;if(S.view==='contacts')await loadContacts().catch(()=>{});return render();}
+  if(a==='add'){return openWizard(null);}
+  if(a==='addfrom'){return openWizard(null,t.dataset.id);}
+  if(a==='edit'){return openWizard(t.dataset.id);}
+  if(a==='del'){return askDelete(t.dataset.id);}
+  if(a==='floor'){return applyFloor(t.dataset.id);}
+  if(a==='delgo'){return doDelete(t.dataset.id,t.dataset.digest);}
+  if(a==='mclose'){closeModal();return;}
+  if(a==='viewdel'){const e=await api('GET','/api/deleted/'+t.dataset.id);modal(h`<h2>${e.friendly_name} <span class="badge b-grey">deleted, read only</span></h2><div class="pre">${JSON.stringify(e,null,2)}</div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="mclose">Close</button></div>`);return;}
+  if(a==='savewelcome'){try{const sw=$('#wsend');const r=await api('PUT','/api/welcome',{welcome:$('#ww').value,goodbye:$('#wg').value,send_enabled:sw?sw.checked:undefined});toast('Saved.'+(sw?' Sending is '+(r.send_enabled?'ON':'OFF')+'.':''),'ok');S.view='welcome';renderView();}catch(e){toast(e.message+' '+JSON.stringify((e.body&&e.body.errors)||''),'bad');}return;}
+  if(!W)return;
+  if(a==='wcancel'){W=null;render();return;}
+  if(a==='emoji'){W.draft.emoji=t.dataset.e||null;renderWizard();return;}
+  if(a==='wnext'){return nextStep();}
+  if(a==='wsaveexit'){return saveExit();}
+  if(a==='saveexitgo'){closeModal();return commitEdit();}
+  if(a==='wback'){W.step=Math.max(1,W.step-1);return renderWizard();}
+  if(a==='wstep'){const n=Number(t.dataset.n);if(W.mode==='create'&&n>W.maxStep)return;W.step=n;return renderWizard();}
+  if(a==='wsave'){return saveWiz();}
+  if(a==='wreload'){return openWizard(W.id);}
+  if(a==='addid'){const pr=!W.ids.some(x=>x.primary);W.ids.push(t.dataset.kind==='phone'?mkPhone('',pr):{kind:t.dataset.kind,value:'',primary:pr});return renderWizard();}
+  if(a==='rmid'){const i=Number(t.dataset.i),was=W.ids[i].primary;W.ids.splice(i,1);if(was&&W.ids.length)W.ids[0].primary=true;return renderWizard();}
+  if(a==='tag'){const v=t.dataset.t;
+    if(FG.includes(v)){                                        // family and greylist exclude each other
+      if(t.checked){W.labels=W.labels.filter(x=>!FG.includes(x));W.labels.push(v);}
+      else if(W.mode==='create'){t.checked=true;return;}        // a new contact must be one or the other
+      else W.labels=W.labels.filter(x=>x!==v);
+      $$('#step input[data-act=tag]').forEach(c=>{if(FG.includes(c.dataset.t))c.checked=W.labels.includes(c.dataset.t);});
+      return;
+    }
+    if(t.checked){if(!W.labels.includes(v))W.labels.push(v);}else W.labels=W.labels.filter(x=>x!==v);return;}
+  if(a==='preset'){
+    W.preset=t.dataset.p;
+    W.labels=W.labels.filter(x=>!FG.includes(x)).concat(t.dataset.p==='friend'?['greylist']:['family']);
+    if(t.dataset.p==='friend'){Object.assign(W.draft,{status:'greylist',role:'adult',max_bot_level:'2'});W.allowed=new Set(lockedKeys());W.eligible=[];W.autoElig=[];W.ack={};}
+    else{Object.assign(W.draft,{status:'whitelist',role:'adult',max_bot_level:'2'});W.allowed=new Set();S.cat.features.forEach(f=>{if(f.kind==='locked'||(f.kind==='normal'&&f.id!=='unclassified'))f.keys.forEach(k=>W.allowed.add(k.key));});W.ack={};autoElig(new Set());}
+    return renderWizard();
+  }
+  if(a==='feat'){
+    const f=S.cat.features.find(x=>x.id===t.dataset.id);if(!f||f.kind==='locked')return;
+    const before=new Set(W.allowed);W.ack[4]=false;
+    if(f.kind==='floor'){f.keys.forEach(k=>W.allowed.delete(k.key));}
+    else f.keys.forEach(k=>{if(t.checked)W.allowed.add(k.key);else W.allowed.delete(k.key);});
+    autoElig(before);return renderWizard();
+  }
+  if(a==='mv'){return moveKeys(t.dataset.f,t.dataset.d);}
+  if(a==='ack'){W.ack[Number(t.dataset.n)]=t.checked;return;}
+  if(a==='addscope'){W.scope.push({source:'',detail:'full',label:''});return renderWizard();}
+  if(a==='rmscope'){W.scope.splice(Number(t.dataset.i),1);return renderWizard();}
+  if(a==='elig'){const k=t.dataset.k;if(t.checked){if(!W.eligible.includes(k))W.eligible.push(k);}else W.eligible=W.eligible.filter(x=>x!==k);return renderWizard();}
+  if(a==='rmjoin'){const c=Number(t.dataset.c);if(t.checked)W.removeJoined.add(c);else W.removeJoined.delete(c);return;}
+});
+document.addEventListener('input',ev=>{
+  if(!inRoot(ev.target))return;
+  const t=ev.target;
+  if(t.id==='fq'){S.filter.q=t.value;renderRows();return;}
+  if(!W)return;
+  if(t.dataset.bind&&(t.tagName==='INPUT'||t.tagName==='SELECT')){W.draft[t.dataset.bind]=t.value;return;}
+  if(t.dataset.idI!==undefined){W.ids[Number(t.dataset.idI)].value=t.value;return;}
+  if(t.dataset.cc!==undefined||t.dataset.num!==undefined){
+    const i=Number(t.dataset.cc!==undefined?t.dataset.cc:t.dataset.num),x=W.ids[i];
+    if(t.dataset.cc!==undefined){x.cc=digits(t.value);if(t.value!==x.cc)t.value=x.cc;}else{x.num=t.value;x.keep0=false;}
+    x.value=phoneValue(x);const pv=$('#step [data-prev="'+i+'"]');if(pv)pv.textContent=phonePreview(x);return;}
+  if(t.dataset.sc==='label'){W.scope[Number(t.dataset.i)].label=t.value;return;}
+  if(t.dataset.pin==='new'){W.pin.new=t.value.replace(/\D/g,'');return;}
+});
+document.addEventListener('change',ev=>{
+  if(!inRoot(ev.target))return;
+  const t=ev.target;
+  if(t.id==='fs'){S.filter.status=t.value;renderRows();return;}
+  if(t.id==='fr'){S.filter.role=t.value;renderRows();return;}
+  if(!W)return;
+  if(t.dataset.bind&&t.tagName==='SELECT'){W.draft[t.dataset.bind]=t.value;if(['status','max_bot_level'].includes(t.dataset.bind))renderWizard();return;}
+  if(t.dataset.prim!==undefined){W.ids.forEach((x,i)=>{x.primary=(i===Number(t.dataset.prim));});return;}
+  if(t.dataset.sc==='source'){W.scope[Number(t.dataset.i)].source=t.value;return renderWizard();}
+  if(t.dataset.sc==='detail'){W.scope[Number(t.dataset.i)].detail=t.value;return;}
+  if(t.dataset.pin==='clear'){W.pin.clear=t.checked;return;}
+});
+document.addEventListener('keydown',ev=>{if(inRoot(ev.target)&&ev.key==='Enter'&&ev.target.id==='lp')doLogin();});
+async function doLogin(){
+  try{S.me=await api('POST','/api/login',{username:$('#lu').value,password:$('#lp').value});await boot();}
+  catch(e){const x=$('#lerr');if(x)x.textContent=e.message;}
+}
+boot();
+})();
+</script>
+</body>
+</html>

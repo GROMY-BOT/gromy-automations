@@ -1,0 +1,558 @@
+<style>
+.readme{max-width:1100px;line-height:1.5;font-size:.9rem}
+.readme h1{font-size:1.45rem;margin:0 0 .5rem}
+.readme h2{font-size:1.1rem;margin:1.8rem 0 .6rem;padding-top:.9rem;border-top:1px solid var(--cb)}
+.readme h3{font-size:.95rem;margin:1.2rem 0 .4rem;color:var(--t2)}
+.readme p{margin:.4rem 0 .7rem}
+.readme ul{margin:.4rem 0 .9rem 1.2rem}
+.readme li{margin:.25rem 0}
+.readme table{width:100%;border-collapse:collapse;margin:.6rem 0 1.1rem}
+.readme th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);font-weight:600;padding:.5rem .7rem;border-bottom:1px solid var(--cb)}
+.readme td{padding:.55rem .7rem;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+.readme td:first-child{white-space:nowrap}
+.readme code{background:rgba(255,255,255,.09);padding:.1rem .38rem;border-radius:5px;font-size:.82rem}
+.readme hr{border:none;border-top:1px solid var(--cb);margin:1.6rem 0}
+</style>
+<div class="card"><div class="card-b readme">
+<h1>MYAPP commands</h1>
+<p>Everything you can send to MYAPP by iMessage, what each command does and who can use it. Last updated 1 October 2026.</p>
+<h2>How it works</h2>
+<ul>
+<li><strong>Send a message to MYAPP's iMessage address.</strong> Commands are not case sensitive (<code>Today</code>, <code>today</code> and <code>TODAY</code> are the same).</li>
+<li><strong>Natural phrases work too.</strong> If MYAPP is not sure what you meant it asks "Did you mean ...?". Reply <code>y</code> to confirm.</li>
+<li><strong>Unrecognised text</strong> gets the help menu back instead of silence.</li>
+<li><strong>Two-step commands</strong> (<code>timetable</code>, <code>sports</code>, <code>f1</code>, <code>rugby</code>) ask a question first. Answer within <strong>1 minute</strong> or the question lapses.</li>
+<li><strong>Replies are plain text and emoji.</strong> There are never any links. A 💬 on a meeting means it has a Teams, Zoom, Meet or Webex link.</li>
+<li><strong>Adult2's private appointments</strong> show as <code>🔒 Private appointment</code> in anything that is sent to her automatically. On-demand questions ask for her PIN, and a wrong PIN is silently ignored.</li>
+<li><strong>Automatic messages</strong> (reminders, alerts, summaries) are only sent between <strong>07:00 and 22:00</strong>. Anything due outside that window waits until 07:00. Replies to your own commands are sent at once, at any hour.</li>
+</ul>
+<h3>Who can use what</h3>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Who</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Admin</strong></td>
+<td>Admin only</td>
+</tr>
+<tr>
+<td><strong>Admin + Adult2</strong></td>
+<td>Admin and Adult2</td>
+</tr>
+<tr>
+<td><strong>Whitelist</strong></td>
+<td>Admin, Adult2 and Child1</td>
+</tr>
+<tr>
+<td><strong>All</strong></td>
+<td>The family and the grey list (the grey list only gets exact keywords, no natural phrases)</td>
+</tr>
+</tbody>
+</table>
+<p>Adult2 and Child1 cannot use any of the home-network (Meraki) commands. Child1 sees a school-focused subset of the others. <code>help</code> shows each person only what they can use.</p>
+<p>Status key: ✅ working · ⬜ not tested yet · 🔄 being rebuilt · 🆕 new, not live yet.</p>
+<hr />
+<h2>Day and week</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+<th>Who</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>today</code></td>
+<td>Today's agenda. Admin sees indicators (🏫 Child1 at school, 🦍 personal, 👨‍👩‍👧 family) and then the 💼 work meetings, each with a 🟠 time marker.</td>
+<td>All</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>tomorrow</code></td>
+<td>The same for tomorrow, including family events.</td>
+<td>All</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>week</code></td>
+<td>A summary for each day of the week: the indicators and the number of meetings.</td>
+<td>All</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>next week</code></td>
+<td>The same summary for the following week.</td>
+<td>All</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>Family, school and Spond events from today to the end of the week (from Friday, to the Sunday after next). Child1's after-school activities show as an emoji and a name, followed by your own family events.</td>
+<td>All</td>
+<td>✅ (names fixed 1 Oct)</td>
+</tr>
+<tr>
+<td><code>bank</code> or <code>holidays</code></td>
+<td>The next UK bank holidays.</td>
+<td>All</td>
+<td>⬜</td>
+</tr>
+<tr>
+<td><code>cal</code></td>
+<td>Both your calendars in one list. ✓ means past, 📌 is the next one, later ones show a plain time.</td>
+<td>Whitelist</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>meeting details</code></td>
+<td>Details of your next meeting: times and whether it has a Teams link.</td>
+<td>Admin</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>Child1 and school</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+<th>Who</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timetable</code></td>
+<td>Asks which day, then you reply <code>today</code>, <code>tomorrow</code> or <code>full</code>. Times are in 24-hour format, there are no staff names, fixtures show home or away with a Start and Back line, and the day ends with <code>🏠 Est. Day End</code>.</td>
+<td>Whitelist</td>
+<td>✅ (Admin view; Adult2 and Child1 views untested)</td>
+</tr>
+<tr>
+<td><code>pickup</code></td>
+<td>The estimated pickup time, for example <code>🚙 5:15pm (est. check timetable)</code>. It uses the same end-of-day time as the timetable and includes fixture return times.</td>
+<td>Whitelist</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>piano</code></td>
+<td>The next piano lesson.</td>
+<td>Whitelist</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>lamda</code></td>
+<td>The next LAMDA session.</td>
+<td>Whitelist</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>fixtures</code></td>
+<td>Upcoming fixtures, school and Spond together.</td>
+<td>All</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>team</code></td>
+<td>The fixtures Child1 has been selected for in the next 7 days: sport, home or away, venue, meet, start and return times, and the team sheet. It shows what the school's SOCS pages said at the last check (06:15, 13:00, 16:00 and 23:00).</td>
+<td>All</td>
+<td>✅ (data fixed 1 Oct)</td>
+</tr>
+<tr>
+<td><code>sports</code></td>
+<td>Asks whether you want school or other events, then lists them.</td>
+<td>All</td>
+<td>⬜</td>
+</tr>
+</tbody>
+</table>
+<h2>Shopping and travel</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+<th>Who</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tesco</code></td>
+<td>Tracked grocery prices in £, grouped by search term.</td>
+<td>Whitelist</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>club</code></td>
+<td>The current Clubcard specials.</td>
+<td>Whitelist</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>train home</code></td>
+<td>Admin's next trains home. Platform shows <code>Plt ?</code> when it is not known yet. (This route is due to be retired.)</td>
+<td>Admin</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>train london</code></td>
+<td>The next trains to London.</td>
+<td>Admin + Adult2</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>Home network (Meraki) — Admin only</h2>
+<p>Every change is checked: MYAPP reads the setting back from Meraki and only says "done" when Meraki confirms it. A reply starting with ⚠️ means it failed.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kids status</code></td>
+<td>The state of the kids' WiFi and devices.</td>
+<td>⬜</td>
+</tr>
+<tr>
+<td><code>kidson</code></td>
+<td>Turns the kids' WiFi on and leaves its schedule alone.</td>
+<td>⬜</td>
+</tr>
+<tr>
+<td><code>kidson 30</code></td>
+<td>Turns it on for 30 minutes (any number of minutes). The schedule is paused, and MYAPP puts it back and messages you <code>⏱️ SSID timer expired</code>. The timer survives a bot restart.</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>kidsoff</code></td>
+<td>Turns the kids' WiFi off and restores its schedule.</td>
+<td>🔄 retest</td>
+</tr>
+<tr>
+<td><code>block &lt;device&gt;</code></td>
+<td>Blocks a device from the network.</td>
+<td>🔄 retest</td>
+</tr>
+<tr>
+<td><code>unblock &lt;device&gt;</code></td>
+<td>Lets it back on.</td>
+<td>🔄 retest</td>
+</tr>
+<tr>
+<td><code>youtube 30</code></td>
+<td>Lets the kids' devices use YouTube for 30 minutes (any number), then switches it off again and messages you.</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>youtube</code></td>
+<td>Shows the YouTube status.</td>
+<td>⬜</td>
+</tr>
+<tr>
+<td><code>noyoutube</code></td>
+<td>Cancels the timer and blocks YouTube right now.</td>
+<td>⬜</td>
+</tr>
+</tbody>
+</table>
+<h2>Sport and TV</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+<th>Who</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>f1</code></td>
+<td>A menu of Formula 1 options, then you pick one.</td>
+<td>Whitelist</td>
+<td>🔄 menu only</td>
+</tr>
+<tr>
+<td><code>rugby</code></td>
+<td>A menu of rugby options.</td>
+<td>Whitelist</td>
+<td>🔄 menu only</td>
+</tr>
+<tr>
+<td><code>s6721</code> (an ID)</td>
+<td>Subscribe to a sport's alerts. The ID is shown at the bottom of F1 and rugby messages.</td>
+<td>Whitelist</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>u6721</code> (an ID)</td>
+<td>Unsubscribe from them.</td>
+<td>Whitelist</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>System</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+<th>Who</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>help</code></td>
+<td>The command menu for you.</td>
+<td>All</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>The health of every service and the NAS.</td>
+<td>Whitelist</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>errors</code></td>
+<td>Errors from the last 24 hours, with repeats combined.</td>
+<td>Admin</td>
+<td>⬜</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td>The admin menu.</td>
+<td>Admin</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>admin codes</code></td>
+<td>The list of service codes for the commands below.</td>
+<td>Admin</td>
+<td>🆕</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Service control: <code>k</code>, <code>r</code>, <code>x</code> 🆕</h2>
+<p><strong>Admin only. Not live until it is deployed.</strong> Three prefixes plus a two-letter service code, for example <code>kSC</code>. Codes are not case sensitive (<code>xsc</code> works). A code on its own (<code>SC</code>) shows what the three commands do for that service.</p>
+<table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th>Action</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>k</code></td>
+<td><strong>Kill</strong></td>
+<td>Finds the running process and force-stops it with <code>kill -9</code>. Reply <code>💀 School Collector killed (PID 1234)</code>, or <code>⚪ School Collector is not running</code>.</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td><strong>Restart</strong></td>
+<td>Kills it if it is running, then reloads its launchd job. Reply <code>🔄 School Collector restarted</code>. Scheduled jobs then wait for their next scheduled time.</td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td><strong>Force run</strong></td>
+<td>Runs the job right now, exactly as launchd would run it (any running copy is stopped first). Reply <code>⚡ School Collector force run started</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3>Safety rules</h3>
+<ul>
+<li><strong><code>kIB</code> is refused.</strong> Killing the iMessage Bot would leave it unable to hear you. Use <code>rIB</code>. The bot replies <strong>first</strong>, then restarts itself about three seconds later, so it is back in roughly 10 seconds.</li>
+<li><strong><code>x</code> is not allowed for services that run all the time</strong> (<code>IB</code>, <code>QD</code>, <code>LA</code>, <code>WA</code>). Use <code>r</code> for those.</li>
+<li><strong><code>kQD</code> and <code>rQD</code> are refused while messages are waiting to send</strong>, because stopping the queue part-way through a batch would send that batch twice. Try again in a minute.</li>
+<li><strong>The same command twice within 15 seconds is ignored</strong>, so a doubled message cannot kill a service twice.</li>
+<li>An unknown code replies <code>❓ Unknown service code XX. Send admin for the list.</code></li>
+</ul>
+<h3>Service codes</h3>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Service</th>
+<th>Runs all the time?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SC</code></td>
+<td>School Collector</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>SP</code></td>
+<td>Spond Collector</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>TS</code></td>
+<td>Tesco Scraper</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>FE</code></td>
+<td>Family Events Collector</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>WC</code></td>
+<td>Work Calendar Collector</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>CR</code></td>
+<td>Adult2 Calendar Collector</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>CG</code></td>
+<td>Admin Calendar Collector</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>TR</code></td>
+<td>Train Collector</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>NM</code></td>
+<td>NAS Monitor</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>PI</code></td>
+<td>Put.io Collector</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>PX</code></td>
+<td>Plex Collector (no schedule: <code>x</code> runs it directly)</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>IB</code></td>
+<td>iMessage Bot</td>
+<td><strong>yes</strong> (<code>rIB</code> only)</td>
+</tr>
+<tr>
+<td><code>QD</code></td>
+<td>Queue Drain</td>
+<td><strong>yes</strong></td>
+</tr>
+<tr>
+<td><code>LA</code></td>
+<td>Log Aggregator</td>
+<td><strong>yes</strong></td>
+</tr>
+<tr>
+<td><code>WD</code></td>
+<td>Watchdog</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>MR</code></td>
+<td>Morning Report</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>CW</code></td>
+<td>Calendar Writer (proposed addition)</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>ER</code></td>
+<td>Event Reminders (proposed addition)</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>WA</code></td>
+<td>Web Console (proposed addition)</td>
+<td><strong>yes</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Messages MYAPP sends by itself</h2>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>What</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every day at 07:00</td>
+<td>Morning reminder.</td>
+<td>Admin, Adult2, Child1</td>
+</tr>
+<tr>
+<td>Sunday at 18:00</td>
+<td>Weekly summary.</td>
+<td>Admin, Adult2, Child1</td>
+</tr>
+<tr>
+<td>A new team sheet appears</td>
+<td>Team selection alert.</td>
+<td>The family</td>
+</tr>
+<tr>
+<td>19:00 the evening before a school fixture 🆕</td>
+<td><code>🏑 Sport B tomorrow (Away)</code> with the venue, Meet, Start and Back times.</td>
+<td>Adult2, Child1</td>
+</tr>
+<tr>
+<td>30 minutes before a fixture returns, if it returns after 16:00 🆕</td>
+<td><code>⏰ Sport B ends in about 30 minutes</code>, with the return time.</td>
+<td>Adult2</td>
+</tr>
+<tr>
+<td>The first fixture in a new sport 🆕</td>
+<td><code>🎉 Child1's in a new team!</code> with the details of the first match.</td>
+<td>Admin, Adult2, Child1</td>
+</tr>
+<tr>
+<td>A school fixture disappears from the school's list 🆕</td>
+<td><code>⚠️ It would appear this fixture has been cancelled</code> (or <code>moved</code>), asking you to check SOCS. It waits for two good checks of the school's site first.</td>
+<td>Adult2, Child1</td>
+</tr>
+<tr>
+<td>Reminders you set in the Family Events console</td>
+<td>Whatever you typed, at the time you chose.</td>
+<td>Whoever the entry is for</td>
+</tr>
+<tr>
+<td>A Meraki timer ends</td>
+<td><code>⏱️ SSID timer expired</code> or <code>⏱️ YouTube timer expired</code>, once the change is confirmed.</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>Something fails</td>
+<td>A NAS mount alert, a collector failure alert, or one combined watchdog message listing every service that is unhealthy.</td>
+<td>Admin</td>
+</tr>
+</tbody>
+</table>
+<p>Fixture reminders, heads-ups and cancellations come from the school's SOCS pages through the Family Events console. You can change, cancel or add to any of them there.</p>
+</div></div>
